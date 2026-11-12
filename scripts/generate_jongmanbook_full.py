@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_jongmanbook_full
+# description: 종만북 32개 챕터의 문제를 README·main·test와 입출력 케이스까지 전수 생성하는 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 구종만 저 《알고리즘 문제 해결 전략》 (종만북 1권 & 2권, 1,084페이지) 전수 스캐폴딩 생성 엔진
 - 원서 32개 전 챕터 (1부 ~ 7부, Ch01 ~ Ch32) 전수 수록 (축약 없음)

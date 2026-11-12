@@ -1,16 +1,17 @@
 ---
 title: "C++ 문자열 split() 함수 완벽 해부 (라인별 주석 및 동작 추적)"
-aliases:
-  - string split 해설
-  - C++ split 함수
-tags:
-  - cpp
-  - string
-  - split
-  - coding-test
-  - stoneCpp
-created: 2026-10-23
-status: completed
+description: string::find와 substr로 만든 split()을 라인별 주석과 동작 추적으로 해설한 노트
+authors: [coralstay]
+license: AGPL-3.0-only
+status: draft
+labels: [cpp, string, split, coding-test, stoneCpp]
+created_date: '2026-10-23'
+updated_date: '2026-11-06'
+# 변환 전 프런트매터에서 옮기지 못한 정보(B4: 버리지 않고 주석으로 보존)
+# aliases:
+#   - string split 해설
+#   - C++ split 함수
+# status: completed   (옛 값. 이제 위의 status 필드를 쓴다)
 ---
 
 # 🔪 C++ 문자열 `split()` 함수 완벽 해부 (`12_string_split_콤마`)

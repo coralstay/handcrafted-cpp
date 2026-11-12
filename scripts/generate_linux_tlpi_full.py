@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_linux_tlpi_full
+# description: TLPI 1·2권의 챕터·공식 예제·연습문제를 항목 폴더(README·main·test)로 전수 생성하는 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 The Linux Programming Interface (TLPI) 1·2권 전수 스캐폴드 생성 엔진
 - 저자: Michael Kerrisk

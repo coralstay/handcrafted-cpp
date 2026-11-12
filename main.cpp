@@ -1,3 +1,12 @@
+// ---
+// title: main
+// description: CLion이 만든 루트 handcrafted-cpp 실행 타깃의 Hello World 진입점
+// authors: [coralstay]
+// license: AGPL-3.0-only
+// status: draft
+// created_date: '2026-11-06'
+// updated_date: '2026-11-06'
+// ---
 #include <iostream>
 
 // TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.

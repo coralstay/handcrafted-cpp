@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: new_content
+# description: 새 도서용 content_data 패키지 템플릿을 표준 스키마로 만들고 검증기를 바로 돌리는 스캐폴더
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/new_content.py
 새로운 도서/교안 추가 시 표준 스키마를 만족하는 content_data 패키지 스캐폴드를 자동 생성합니다.
@@ -26,7 +35,7 @@ CONTENT_DATA_DIR = REPO_ROOT / "content_data"
 
 def slugify(text: str) -> str:
     text = text.lower()
-    text = re.sub(r"[^0-9a-zA-Z_]+", "_", text)
+    text = re.sub(r"[^0-9a-zA-Z_]+", "_", text)  # ---- 1
     return text.strip("_")
 
 
@@ -39,7 +48,7 @@ def create_new_content(book_id: str, book_title: str, num_chapters: int) -> int:
         pkg_name = clean_id
 
     target_dir = CONTENT_DATA_DIR / pkg_name
-    if target_dir.exists():
+    if target_dir.exists():  # ---- 2
         print(f"⚠️ 이미 존재하는 도서 패키지입니다: {target_dir}", file=sys.stderr)
         print("기존 데이터를 덮어쓰지 않고 검증만 수행합니다.\n")
         return subprocess.run([sys.executable, str(REPO_ROOT / "scripts" / "validate_content_data.py"), pkg_name]).returncode
@@ -117,7 +126,7 @@ int main() {{
     # 3. 생성 직후 즉시 스키마 기계적 강제 검증 수행
     print("🔍 [검증] 생성된 도서 패키지 표준 스키마 즉시 기계 검증 실행...")
     validator = REPO_ROOT / "scripts" / "validate_content_data.py"
-    return subprocess.run([sys.executable, str(validator), pkg_name]).returncode
+    return subprocess.run([sys.executable, str(validator), pkg_name]).returncode  # ---- 3
 
 
 def main() -> int:
@@ -134,3 +143,14 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ======== 노트 ========
+# 1 식별자 정규화
+#   설명: 도서 식별자는 파이썬 패키지 이름이 되므로 영문 숫자와 밑줄 외의 문자를 모두 밑줄 하나로 바꾸고 양끝 밑줄을 뗀다.
+# 2 이미 있는 패키지는 덮어쓰지 않음
+#   설명: 기존 도서 데이터에는 사람이 채운 본문이 들어 있다. 같은 이름이 있으면 새로 만들지 않고 검증만 한다.
+#   관련: scripts/validate_content_data.py
+# 3 생성 직후 검증
+#   설명: 템플릿을 만든 즉시 검증기를 돌려 그 종료 코드를 그대로 반환한다. 템플릿이 표준 스키마를 어기면 바로 드러난다.
+#   관련: scripts/validate_content_data.py

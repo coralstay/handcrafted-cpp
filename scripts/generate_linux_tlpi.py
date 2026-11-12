@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# ---
+# title: generate_linux_tlpi
+# description: TLPI 시스템 프로그래밍 트랙 실습 항목을 stone/ 아래에 생성하는 옛 판 생성기
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """Generator for Linux Track 01: TLPI System Programming (The Linux Programming Interface)
 -> stone/linux/01_tlpi_system_programming/
 """

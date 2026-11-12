@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: snippets
+# description: snippet 태그가 붙은 함수·클래스를 추출·검색하고 사람 검증 이력을 관리해 tips 문서로 내보내는 도구
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/snippets.py
 stoneCpp 프로젝트 내 [[snippet]] (또는 @snippet) 이 붙은 함수/클래스/구조체 정의를
@@ -54,7 +63,7 @@ class SnippetItem:
 
     @property
     def code_hash(self) -> str:
-        return hashlib.sha256(self.code.strip().encode("utf-8")).hexdigest()[:12]
+        return hashlib.sha256(self.code.strip().encode("utf-8")).hexdigest()[:12]  # ---- 1
 
 
 def get_system_environment() -> Dict[str, str]:
@@ -334,7 +343,7 @@ def extract_cpp_block(lines: List[str], start_idx: int) -> Tuple[str, int]:
         return "", start_idx
 
     code_start = idx
-    if start_idx > 0 and lines[start_idx - 1].strip().startswith("template"):
+    if start_idx > 0 and lines[start_idx - 1].strip().startswith("template"):  # ---- 2
         code_start = start_idx - 1
 
     brace_depth = 0
@@ -458,7 +467,7 @@ def scan_file(file_path: Path, root_dir: Path) -> List[SnippetItem]:
     except OSError:
         return []
 
-    if "snippet" not in content:
+    if "snippet" not in content:  # ---- 3
         return []
 
     lines = content.splitlines()
@@ -513,7 +522,7 @@ def scan_file(file_path: Path, root_dir: Path) -> List[SnippetItem]:
             )
         )
 
-        i = max(i + 1, end_idx + 1)
+        i = max(i + 1, end_idx + 1)  # ---- 4
 
     return items
 
@@ -563,7 +572,7 @@ def get_verification_info(item: SnippetItem, registry: Dict[str, Any]) -> Dict[s
     if key in registry:
         entry = registry[key]
         reg_hash = entry.get("code_hash", "")
-        if reg_hash == current_hash and entry.get("status") == "VERIFIED":
+        if reg_hash == current_hash and entry.get("status") == "VERIFIED":  # ---- 5
             return {
                 "status": "VERIFIED",
                 "badge": "🟢 VERIFIED (검증완료)",
@@ -572,7 +581,7 @@ def get_verification_info(item: SnippetItem, registry: Dict[str, Any]) -> Dict[s
                 "notes": entry.get("notes", "검증 완료"),
                 "code_hash": current_hash,
             }
-        elif reg_hash != current_hash:
+        elif reg_hash != current_hash:  # ---- 6
             return {
                 "status": "OUTDATED",
                 "badge": "🔴 OUTDATED (코드 변경됨 - 재검증 필요)",
@@ -1232,3 +1241,22 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ======== 노트 ========
+# 1 코드 해시가 검증의 기준
+#   설명: 스니펫 코드의 앞뒤 공백을 뗀 SHA-256 앞 12자리를 지문으로 쓴다. 사람이 검증한 시점의 지문과 현재 지문이
+#         같을 때만 검증이 유효하므로, 코드를 1바이트만 바꿔도 다시 검증해야 한다(공백만 앞뒤로 달라지는 것은 무시).
+#   개념: 콘텐츠 해시, 변조 감지
+# 2 template 줄 포함
+#   설명: 바로 위 줄이 template으로 시작하면 코드 시작점을 그 줄로 한 칸 올려, 템플릿 선언까지 스니펫에 담는다.
+# 3 snippet 문자열이 없는 파일은 즉시 건너뜀
+#   설명: 파일 수천 개를 정규식으로 줄마다 훑기 전에 부분 문자열 검사 하나로 대부분의 파일을 걸러 내 속도를 지킨다.
+# 4 추출한 블록 뒤로 점프
+#   설명: 한 스니펫 블록이 끝난 줄 다음부터 다시 태그를 찾는다. 같은 블록 안의 태그를 중복해서 스니펫으로 만들지 않는다.
+#         max로 최소 한 줄은 전진시켜 무한 루프를 막는다.
+# 5 검증 유효 조건
+#   설명: 레지스트리의 상태가 VERIFIED이고 저장된 해시가 현재 코드 해시와 같을 때만 검증 완료로 표시한다.
+#   관련: tips/snippets_registry.json
+# 6 코드가 바뀌면 OUTDATED
+#   설명: 한때 검증됐더라도 해시가 다르면 검증 이력을 지우지 않고 OUTDATED로 표시해 이전 검증 시각과 해시 불일치를 보여 준다.

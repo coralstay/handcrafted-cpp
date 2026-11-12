@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_content_07_full
+# description: Extreme C 23개 챕터와 공식 예제를 항목 폴더(README·main·test)로 전수 생성하는 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 전문가를 위한 C (Extreme C, Kamran Amini 저) 전수 스캐폴딩 생성 엔진
 - 원서 23개 전 챕터 (Part I ~ Part IV, Ch01 ~ Ch23)

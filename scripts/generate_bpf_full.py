@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_bpf_full
+# description: BPF 성능 분석 도구 책의 실습 트랙(03_bpf_performance_tools) 항목 폴더를 생성하는 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/generate_bpf_full.py
 《BPF 성능 분석 도구 (BPF Performance Tools)》 (Brendan Gregg 저, 에이콘출판사)

@@ -1,4 +1,13 @@
 #!/usr/bin/env bash
+# ---
+# title: man
+# description: 내려받은 man7 리눅스 매뉴얼 페이지를 함수명·섹션으로 오프라인 조회하는 뷰어
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 # ==============================================================================
 # man7 Linux 공식 매뉴얼 페이지 오프라인 뷰어 (man7.org / Linux man-pages 6.20)
 #

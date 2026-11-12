@@ -1,3 +1,12 @@
+---
+title: snippets
+description: snippet 태그 함수·클래스와 사람 검증 상태를 모은 스니펫 레지스트리(snippets.py가 내보냄)
+authors: [coralstay]
+license: AGPL-3.0-only
+status: draft
+created_date: '2026-11-06'
+updated_date: '2026-11-06'
+---
 # 🧩 handcrafted-cpp 코드 스니펫 레지스트리
 
 - 전체: 5개 (`VERIFIED` 0 · `PENDING_REVIEW` 5 · `OUTDATED` 0)

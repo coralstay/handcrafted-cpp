@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_content_03
+# description: A Tour of C++ 실습의 README·main.cpp·test.cpp 스캐폴드 생성기
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 03_tour_of_cpp (A Tour of C++) 실습 스캐폴드 및 해설(README.md) 생성기.
 """

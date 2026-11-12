@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_content_06
+# description: 알고리즘 산책 책 실습의 README·main.cpp·test.cpp 스캐폴드 생성기
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 06_algo_generic (알고리즘 산책: 수학에서 제네릭 프로그래밍까지) 실습 스캐폴드 및 해설(README.md) 생성기.
 """

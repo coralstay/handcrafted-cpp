@@ -1,3 +1,12 @@
+---
+title: EXTERNAL_LIBRARIES
+description: libc++·POSIX 헤더·GoogleTest 심볼의 정의 위치로 바로 가는 링크 색인(자동 생성 문서)
+authors: [coralstay]
+license: AGPL-3.0-only
+status: draft
+created_date: '2026-11-06'
+updated_date: '2026-11-06'
+---
 # 외부 라이브러리 소스 내비게이션 인덱스
 
 > ⚙️ **이 문서는 자동 생성됩니다.** 환경/라이브러리 버전이 바뀌면 아래 명령으로 재생성하세요.

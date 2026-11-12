@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_content_08_full
+# description: Professional C++ 34개 챕터의 공식 예제·연습문제 499개를 항목 폴더로 전수 생성하는 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 전문가를 위한 C++ (Professional C++, Marc Gregoire, 1,496페이지) 전수 스캐폴딩 생성 엔진
 - 원서 34개 전 챕터 (Part I ~ Part V, Ch00 ~ Ch34)

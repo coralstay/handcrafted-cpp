@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_linux_cli_full
+# description: Efficient Linux·Adventures with the Linux CLI 24개 챕터를 항목 폴더로 전수 생성하는 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 Linux CLI 및 셸 자동화 (02_cli_and_shell_automation) 전수 스캐폴딩 생성기
 - 1부: Efficient Linux at the Command Line (Daniel Barrett 저, O'Reilly) - 10개 전 챕터
