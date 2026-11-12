@@ -38,6 +38,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 # locate 모듈 연동 (도서명, 장, 절, 페이지 메타데이터 역색인)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from header_keep import keep_header
 try:
     import locate
 except ImportError:
@@ -826,7 +827,7 @@ def export_markdown(items: List[SnippetItem], out_path: Path, registry: Optional
         lines.append("```")
         lines.append("")
 
-    out_path.write_text("\n".join(lines), encoding="utf-8")
+    out_path.write_text(keep_header(out_path, "\n".join(lines)), encoding="utf-8")
     print(f"✅ {len(items)}개의 스니펫을 도서 출처 및 검증 대시보드와 함께 마크다운으로 저장했습니다: {out_path}")
 
 
@@ -1040,7 +1041,7 @@ def export_blog_posts(items: List[SnippetItem], blog_dir: Path, registry: Option
             "",
         ])
 
-        post_file.write_text("\n".join(post_lines), encoding="utf-8")
+        post_file.write_text(keep_header(post_file, "\n".join(post_lines)), encoding="utf-8")
         count += 1
 
     print(f"✅ {count}개의 개별 블로그 포스트(Markdown)를 환경 명세 및 단위 테스트 코드와 함께 생성했습니다: {blog_dir}")

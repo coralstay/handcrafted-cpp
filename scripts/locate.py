@@ -51,8 +51,27 @@ TRACK_TITLES = {
 }
 
 
+def _strip_source_header(text: str) -> str:
+    """맨 위 source-header 헤더(`---`, `# ---`, `// ---` 로 열고 닫는 블록)를 떼어 낸다."""
+    lines = text.lstrip().splitlines(keepends=True)
+    for open_line in ("---", "# ---", "// ---"):
+        if not lines or lines[0].rstrip() != open_line:
+            continue
+        prefix = open_line[:-3].rstrip()
+        for i in range(1, len(lines)):
+            s = lines[i].rstrip()
+            if s == open_line:
+                return "".join(lines[i + 1:])
+            if prefix and not s.startswith(prefix):
+                break
+        break
+    return text
+
+
 def clean_frontmatter(text: str) -> str:
     """프론트매터 주석 블록을 건너뛰고 실제 본문 텍스트를 반환합니다."""
+    # source-header 헤더 제거
+    text = _strip_source_header(text)
     # HTML 주석 프론트매터 제거
     text = re.sub(r"^\s*<!--\s*\n=+\s*\n@file:[^\n]*\n@path:[^\n]*\n=+\s*\n-->\s*\n?", "", text, flags=re.MULTILINE)  # ---- 1
     # C++ 주석 프론트매터 제거
@@ -372,8 +391,8 @@ if __name__ == "__main__":
 # ======== 노트 ========
 # 1 옛 @file/@path 배너를 본문 분석 전에 제거
 #   설명: 페이지·절·요약을 README나 main.cpp 본문에서 정규식으로 뽑으므로, 맨 위 배너를 먼저 지워 배너 줄이 분석에 섞이지 않게 한다.
-#         이 정규식은 옛 @file/@path 배너 모양만 안다. 생성기가 source-header 헤더를 쓰도록 바뀌었으니
-#         헤더 모양도 지우도록 이 함수를 따로 고쳐야 한다(이 카드의 범위 밖).
+#         이 정규식은 옛 @file/@path 배너 모양만 안다. 맨 위 source-header 헤더는 이 줄에 오기 전에
+#         _strip_source_header 가 먼저 떼어 내므로 헤더 줄도 분석에 섞이지 않는다.
 #   관련: scripts/apply_file_frontmatter.py
 # 2 디렉터리를 받으면 main.cpp부터 찾음
 #   설명: 대상이 폴더면 main.cpp, 없으면 첫 번째 *.cpp, 그것도 없으면 README.md 순으로 정보를 읽을 파일을 정한다.
