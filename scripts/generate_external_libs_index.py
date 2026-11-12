@@ -26,6 +26,8 @@ from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote
 
+from header_keep import keep_header
+
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "EXTERNAL_LIBRARIES.md"
 CXX = "clang++"
@@ -889,7 +891,7 @@ def main():
         w("</details>")
         w("")
 
-    OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
+    OUT.write_text(keep_header(OUT, "\n".join(out) + "\n"), encoding="utf-8")
     size_kb = OUT.stat().st_size / 1024
     print(f"[완료] {OUT} 생성 ({size_kb:.0f} KB, 사용 헤더 {len(headers)}종, 클로저 {len(closure_all)}개 파일)")
     unresolved = [h for h in headers if RESOLVED[h] is None]
