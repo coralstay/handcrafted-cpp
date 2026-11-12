@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# ---
+# title: generate_linux_cli
+# description: 리눅스 CLI·셸 자동화 트랙 실습 항목을 stone/ 아래에 생성하는 옛 판 생성기
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """Generator for Linux Track 02: CLI and Shell Automation
 (Efficient Linux at the Command Line & Adventures with the Linux Command Line)
 -> stone/linux/02_cli_and_shell_automation/

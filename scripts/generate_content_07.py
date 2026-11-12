@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_content_07
+# description: Extreme C 실습의 README·main.cpp·test.cpp 스캐폴드 생성기(구 stone/ 경로를 가리키는 옛 판)
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 07_extreme_c (전문가를 위한 C - Extreme C) 실습 스캐폴드 및 해설(README.md) 생성기.
 """

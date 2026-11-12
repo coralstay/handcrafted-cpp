@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_knuth
+# description: Knuth TAOCP 4A의 7.1·7.2절 핵심 알고리즘 실습 항목을 생성하는 스캐폴딩 생성기
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/generate_knuth.py
 도널드 크누스(Donald E. Knuth) 교수의 대작

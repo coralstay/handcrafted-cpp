@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_arm_kernel_full
+# description: ARM 리눅스 커널 책의 실습 트랙(04_arm_kernel) 항목 폴더를 데이터 모듈에서 생성하는 엔진
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/generate_arm_kernel_full.py
 《코드로 알아보는 ARM 리눅스 커널》 (강진우 저, 제이펍)

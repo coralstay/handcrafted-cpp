@@ -1,10 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: apply_file_frontmatter
+# description: practice 하위 파일의 옛 @file 배너를 지우고 source-header 헤더를 멱등하게 써 넣는 생성기
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/apply_file_frontmatter.py
 모든 practice/ 하위 말단 노드 파일(C/C++, Shell, Python, Markdown)의 상단 주석에
-고유 식별자(@file), 전체 상대 경로(@path), 참고 도서명(@book)을
-명확히 기록하는 표준화 프론트매터를 일괄 생성/갱신합니다.
+source-header 헤더(YAML 프론트매터: title=전체 상대 경로, description=참고 도서명,
+license AGPL-3.0-only 등)를 일괄 생성/갱신합니다. 옛 @file/@path/@book 배너는 헤더로
+변환합니다(@path -> title, @book -> description, @file 은 [설계 메모]로 보존).
+다시 돌려도 결과가 같고(멱등), 이미 있는 헤더의 created/updated 날짜는 보존합니다.
 
 기존 프론트매터를 모두 감지하여 깔끔히 제거한 뒤 최신 표준으로 재작성하며,
 '교안을 옆에 두고~' 문구를 '《10주완성 C++ 코딩테스트》(큰돌 저)를 참고하여~' 로
@@ -14,6 +25,7 @@ scripts/apply_file_frontmatter.py
 import os
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Tuple
 
@@ -94,6 +106,112 @@ def strip_existing_banner(content: str, ext: str) -> Tuple[str, str]:
     return shebang, body
 
 
+AUTHORS = "[coralstay]"
+LICENSE_ID = "AGPL-3.0-only"
+
+
+def today_iso() -> str:
+    """새 헤더의 created_date/updated_date 기본값 (테스트에서 바꿔 끼운다)."""
+    return date.today().isoformat()
+
+
+def yaml_scalar(value: str) -> str:
+    """YAML 한 줄 스칼라. ': ' · ' #' · 앞머리 특수문자가 있으면 큰따옴표로 감싼다."""
+    needs_quote = (
+        value == ""
+        or ": " in value
+        or " #" in value
+        or value[0] in "[]{}&*!|>'\"%@`#-?,"
+        or value != value.strip()
+    )
+    if needs_quote:
+        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return value
+
+
+def comment_prefix(ext: str) -> str:
+    """헤더 줄 접두사. 마크다운은 접두사가 없는 1번 줄 --- 블록이다."""
+    if ext in EXT_CPP:
+        return "//"
+    if ext in (EXT_SH | EXT_PY):
+        return "#"
+    return ""
+
+
+def split_leading_lines(content: str, ext: str) -> Tuple[str, str]:
+    """py/sh 의 shebang·encoding 줄을 떼어 낸다. 헤더는 그 다음에 온다."""
+    if ext not in (EXT_SH | EXT_PY):
+        return "", content
+    lead = []
+    rest = content
+    while rest:
+        line, _, tail = rest.partition("\n")
+        is_shebang = not lead and line.startswith("#!")
+        is_coding = bool(lead) and len(lead) < 2 and re.match(r"^#.*coding[:=]\s*[-\w.]+", line)
+        if not (is_shebang or is_coding):
+            break
+        lead.append(line)
+        rest = tail
+    return "".join(f"{line}\n" for line in lead), rest
+
+
+def read_existing_header(body: str, ext: str) -> Tuple[dict, str]:
+    """맨 앞이 이 생성기가 만든 헤더(title 이 practice/ 경로)면 (기존 날짜, 헤더를 뺀 나머지).
+
+    아니면 ({}, body). 재실행해도 created/updated 를 보존해 멱등으로 만든다."""
+    p = comment_prefix(ext)
+    lines = body.split("\n")
+    open_line = f"{p} ---" if p else "---"
+    if not lines or lines[0] != open_line:
+        return {}, body
+    end = None
+    for i in range(1, len(lines)):
+        if lines[i] == open_line:
+            end = i
+            break
+        if p and not lines[i].startswith(p):
+            return {}, body
+    if end is None:
+        return {}, body
+    fields = {}
+    for line in lines[1:end]:
+        text = line[len(p):].lstrip() if p else line
+        m = re.match(r"^(title|created_date|updated_date):\s*(.*)$", text)
+        if m:
+            fields[m.group(1)] = m.group(2).strip().strip("'\"")
+    if not fields.get("title", "").startswith("practice/"):
+        return {}, body
+    i = end + 1
+    memo = f"{p} [설계 메모]" if p else "<!-- [설계 메모]"
+    if i < len(lines) and lines[i].startswith(memo):
+        i += 1
+    if i < len(lines) and lines[i] == "":
+        i += 1
+    return fields, "\n".join(lines[i:])
+
+
+def build_header(ext: str, file_id: str, repo_path: str, book_title: str, created: str, updated: str) -> str:
+    """source-header 헤더 + 설계 메모. @path -> title, @book -> description.
+
+    @file 은 경로에서 다시 만들 수 있는 평탄화 식별자라 title 과 같지 않다. source-header
+    README '기존 주석 변환'(B4)에 따라 정보를 버리지 않고 닫는 --- 뒤 [설계 메모]에 옮긴다."""
+    p = comment_prefix(ext)
+    rows = [
+        "---",
+        f"title: {yaml_scalar(repo_path)}",
+        f"description: {yaml_scalar(book_title)}",
+        f"authors: {AUTHORS}",
+        f"license: {LICENSE_ID}",
+        "status: draft",
+        f"created_date: '{created}'",
+        f"updated_date: '{updated}'",
+        "---",
+    ]
+    if p:
+        return "".join(f"{p} {r}\n" for r in rows) + f"{p} [설계 메모] 식별자(@file): {file_id}\n"
+    return "".join(f"{r}\n" for r in rows) + f"<!-- [설계 메모] 식별자(@file): {file_id} -->\n"
+
+
 def process_file(file_path: Path) -> bool:
     ext = file_path.suffix.lower()
     if ext not in (EXT_CPP | EXT_SH | EXT_PY | EXT_MD):
@@ -119,44 +237,17 @@ def process_file(file_path: Path) -> bool:
             f"// {book_title}를 참고하여 아래 내용을 직접 타이핑해서 완성해보세요."
         )
 
-    shebang, body = strip_existing_banner(content, ext)
-
-    new_content = ""
-    if ext in EXT_CPP:
-        banner = (
-            "// ==============================================================================\n"
-            f"// @file: {file_id}\n"
-            f"// @path: {repo_path}\n"
-            f"// @book: {book_title}\n"
-            "// ==============================================================================\n"
-        )
-        new_content = banner + ("\n" if not body.startswith("\n") and body else "") + body
-
-    elif ext in (EXT_SH | EXT_PY):
-        banner = (
-            "# ==============================================================================\n"
-            f"# @file: {file_id}\n"
-            f"# @path: {repo_path}\n"
-            f"# @book: {book_title}\n"
-            "# ==============================================================================\n"
-        )
-        clean_body = body.lstrip("\n")
-        if shebang:
-            new_content = f"{shebang}\n{banner}\n{clean_body}"
-        else:
-            new_content = f"{banner}\n{clean_body}"
-
-    elif ext in EXT_MD:
-        banner = (
-            "<!--\n"
-            "==============================================================================\n"
-            f"@file: {file_id}\n"
-            f"@path: {repo_path}\n"
-            f"@book: {book_title}\n"
-            "==============================================================================\n"
-            "-->\n"
-        )
-        new_content = banner + ("\n" if not body.startswith("\n") and body else "") + body
+    # 2. shebang/encoding 줄 -> (이미 있는 헤더 | 옛 배너) 제거 -> 새 source-header 헤더
+    lead, rest = split_leading_lines(content, ext)
+    existing, rest = read_existing_header(rest, ext)
+    if not existing:
+        _, rest = strip_existing_banner(rest, ext)
+    today = today_iso()
+    created = existing.get("created_date") or today
+    updated = existing.get("updated_date") or today
+    header = build_header(ext, file_id, repo_path, book_title, created, updated)
+    body = rest.lstrip("\n")
+    new_content = lead + header + ("\n" + body if body else "")
 
     if new_content != original_content:
         prev_mode = abs_file.stat().st_mode & 0o777

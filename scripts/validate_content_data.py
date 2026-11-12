@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: validate_content_data
+# description: content_data 도서 데이터의 필수 필드·구문 무결성을 기계적으로 검증(선택으로 C++ 컴파일까지)
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/validate_content_data.py
 content_data/ 하위의 모든 도서 데이터 파일(ITEMS 리스트)의 스키마 및 무결성을 프로그램으로 기계적 강제 검증합니다.
@@ -44,7 +53,7 @@ class ValidationError:
     message: str
 
 
-REQUIRED_BASE_SCHEMA = [
+REQUIRED_BASE_SCHEMA = [  # ---- 1
     ("section_dir", str, "절 디렉터리 경로 (section_dir)"),
     ("num", str, "2자리 이상 번호 (num, 예: '01', '001')"),
     ("slug", str, "식별자 슬러그 (slug)"),
@@ -83,7 +92,7 @@ def validate_item(book_name: str, mod_name: str, idx: int, item: Dict[str, Any])
             ))
 
     # 2. 챕터/절 제목 검사 (section_title 또는 chapter 둘 중 하나는 반드시 존재해야 함)
-    sec_title = item.get("section_title") or item.get("chapter")
+    sec_title = item.get("section_title") or item.get("chapter")  # ---- 2
     if not sec_title or not str(sec_title).strip():
         errors.append(ValidationError(
             book=book_name, module=mod_name, index=idx, item_title=item_title,
@@ -92,7 +101,7 @@ def validate_item(book_name: str, mod_name: str, idx: int, item: Dict[str, Any])
 
     # 3. 번호(num) 포맷 검사
     num = str(item.get("num", "")).strip()
-    if num and not re.match(r"^[0-9]+[a-zA-Z0-9_-]*$", num):
+    if num and not re.match(r"^[0-9]+[a-zA-Z0-9_-]*$", num):  # ---- 3
         errors.append(ValidationError(
             book=book_name, module=mod_name, index=idx, item_title=item_title,
             field="num", message=f"번호 형식 오류: 숫자로 시작해야 함 (현재: '{num}')"
@@ -213,7 +222,7 @@ def scan_and_validate(book_filter: Optional[str] = None, compile_check: bool = F
                 num = item.get("num")
                 if sec_dir and num:
                     sec_key = (sec_dir, num)
-                    if sec_key in seen_section_nums:
+                    if sec_key in seen_section_nums:  # ---- 4
                         all_errors.append(ValidationError(
                             book=bdir.name, module=py_file.name, index=idx, item_title=item.get("title", ""),
                             field="num", message=f"동일 섹션('{sec_dir}') 내에서 num 중복 발견: '{num}'"
@@ -252,8 +261,25 @@ def main() -> int:
     parser.add_argument("-c", "--compile", action="store_true", help="target_code의 C++ 문법 컴파일 구문 검사(-fsyntax-only)까지 수행합니다.")
     args = parser.parse_args()
 
-    return scan_and_validate(book_filter=args.book, compile_check=args.compile)
+    return scan_and_validate(book_filter=args.book, compile_check=args.compile)  # ---- 5
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ======== 노트 ========
+# 1 필수 스키마
+#   설명: 모든 항목이 가져야 하는 여섯 필드(section_dir, num, slug, title, concept, target_code)와 타입을 한곳에 둔다.
+#         생성기가 이 필드들로 README·main.cpp·test.cpp를 만들기 때문에, 하나라도 빠지면 생성 단계에서 깨진다.
+#   관련: scripts/new_content.py (같은 필드로 템플릿을 만든다)
+# 2 section_title 또는 chapter
+#   설명: 책마다 절 제목을 section_title로 쓰기도 하고 chapter로 쓰기도 한다. 둘 중 하나만 있으면 통과시킨다.
+# 3 num 형식
+#   설명: num은 폴더 이름 앞의 번호가 되고, CMake 타깃 이름은 폴더 앞의 숫자만 뽑아 만든다.
+#         숫자로 시작하지 않으면 타깃 이름을 만들 수 없다.
+#   관련: CMakeLists.txt, scripts/test.sh
+# 4 같은 절 안의 num 중복
+#   설명: (section_dir, num) 쌍이 겹치면 두 항목이 같은 폴더로 생성돼 한쪽이 다른 쪽을 덮어쓴다.
+# 5 종료 코드 전달
+#   설명: 오류가 있으면 1을 돌려주고 __main__이 sys.exit로 그대로 내보낸다. 셸 파이프라인이 실패를 감지할 수 있다.

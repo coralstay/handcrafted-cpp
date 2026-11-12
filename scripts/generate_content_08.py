@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# ---
+# title: generate_content_08
+# description: Professional C++ 실습 항목을 stone/ 아래에 생성하는 옛 판 생성기
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """Generator for Book 08: 전문가를 위한 C++ (Professional C++ 4th Edition, C++17) -> stone/c-and-cpp/08_prof_cpp/"""
 
 import argparse

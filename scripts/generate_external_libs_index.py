@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# ---
+# title: generate_external_libs_index
+# description: libc++·시스템 헤더·GoogleTest의 실제 소스 위치를 조사해 EXTERNAL_LIBRARIES.md를 생성
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """외부 라이브러리(헤더/구현) 내비게이션 인덱스 생성기.
 
 프로젝트가 의존하는 외부 코드(C++ 표준 라이브러리 libc++, C/POSIX 시스템 헤더,

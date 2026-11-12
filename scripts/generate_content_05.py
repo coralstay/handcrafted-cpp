@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_content_05
+# description: 고성능 C++ 책 실습의 README·main.cpp·test.cpp 스캐폴드 생성기
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 05_high_perf_cpp (고성능을 위한 C++) 실습 스캐폴드 및 해설(README.md) 생성기.
 """

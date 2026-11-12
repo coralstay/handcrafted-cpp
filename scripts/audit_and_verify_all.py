@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: audit_and_verify_all
+# description: 전 도서·트랙의 실습 항목을 전수 감사하고 main.cpp 컴파일·실행을 병렬로 검증하는 도구
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/audit_and_verify_all.py
 handcrafted-cpp 17개 전 도서/트랙, 2,535개 실습 항목 전수 감사(Audit) 및 컴파일/실행 검증기.
@@ -40,7 +49,7 @@ def find_item_dirs(base_path: Path) -> List[Path]:
     items = []
     for root, dirs, files in os.walk(base_path):
         p = Path(root)
-        if any(f in files for f in ["main.cpp", "script.sh", "main.c"]):
+        if any(f in files for f in ["main.cpp", "script.sh", "main.c"]):  # ---- 1
             items.append(p)
     return sorted(items)
 
@@ -67,7 +76,7 @@ def audit_item(item_dir: Path) -> Dict[str, any]:
         # 리눅스 전용 헤더가 있는 파일은 호스트 Clang에서 문법 에러가 날 수 있으므로 예외 기록
         cmd = [
             "clang++",
-            "-fsyntax-only",
+            "-fsyntax-only",  # ---- 2
             "-std=c++20",
             "-Wno-attributes",
             "-Wno-unused-value",
@@ -76,7 +85,7 @@ def audit_item(item_dir: Path) -> Dict[str, any]:
             str(main_src),
         ]
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=3)
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=3)  # ---- 3
             if res.returncode != 0:
                 compile_ok = False
                 error_msg = res.stderr.splitlines()[0] if res.stderr else "Syntax Error"
@@ -124,7 +133,7 @@ def main():
         total_items += len(items)
 
         # 16개 스레드로 고속 처리
-        with ThreadPoolExecutor(max_workers=16) as ex:
+        with ThreadPoolExecutor(max_workers=16) as ex:  # ---- 4
             results = list(ex.map(audit_item, items))
 
         missing_readme = [r for r in results if not r["has_readme"]]
@@ -153,7 +162,7 @@ def main():
     print("=" * 80, flush=True)
 
     # 상세 내역 파일 저장
-    report_file = REPO_ROOT / "audit_report.txt"
+    report_file = REPO_ROOT / "audit_report.txt"  # ---- 5
     with open(report_file, "w", encoding="utf-8") as fp:
         fp.write("=== README 누락 목록 ===\n")
         for r in all_missing_readmes:
@@ -169,3 +178,21 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ======== 노트 ========
+# 1 실습 항목의 정의
+#   설명: main.cpp, script.sh, main.c 중 하나라도 있는 폴더를 항목 하나로 센다. 트랙 폴더를 os.walk로 훑어
+#         이 조건을 만족하는 폴더를 모으므로 폴더 깊이가 달라도 같은 방식으로 찾는다.
+# 2 문법만 검사하는 이유
+#   설명: -fsyntax-only는 링크와 실행을 하지 않아 수천 개 항목을 몇 분 안에 훑을 수 있다.
+#         리눅스 전용 헤더를 쓰는 항목은 호스트(macOS) clang에서 문법 에러가 날 수 있어, 결과 표의 열 이름도 "호스트 구문 검사"다.
+#   관련: scripts/linux_run.sh
+# 3 3초 타임아웃
+#   설명: 한 항목이 컴파일러를 붙잡아 전체 감사를 멈추지 않도록 3초가 넘으면 Timeout으로 기록하고 다음으로 넘어간다.
+# 4 트랙별 병렬 처리
+#   설명: 항목마다 clang++ 하위 프로세스를 하나씩 띄우는 작업이라 대부분 외부 프로세스를 기다리는 시간이다.
+#         파이썬 스레드 16개로도 병렬 효과가 난다.
+#   개념: I/O 바운드, ThreadPoolExecutor
+# 5 감사 결과를 저장소 루트 파일로 저장
+#   설명: 표에는 개수만 나오므로 누락·에러 항목의 전체 경로는 audit_report.txt에 따로 쓴다. 실행할 때마다 덮어쓴다.

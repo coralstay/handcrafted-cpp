@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: generate_content_01
+# description: C언어 300제 실습의 README·main.cpp·test.cpp 스캐폴드를 만들고 target_code 컴파일을 전수 검사
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 01_c_300 (초보자를 위한 C언어 300제) 실습 스캐폴드 및 해설(README.md) 생성기.
 - 각 항목 폴더마다:

@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# ---
+# title: locate
+# description: 실습 파일의 도서·장·절·페이지를 파싱해 카드·트리·JSON으로 보여 주는 위치 색인 네비게이터
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 """
 scripts/locate.py
 실습 파일의 정확한 도서명, 몇 장, 몇 절, 몇 문단(항목/스텝), 페이지 번호를
@@ -45,7 +54,7 @@ TRACK_TITLES = {
 def clean_frontmatter(text: str) -> str:
     """프론트매터 주석 블록을 건너뛰고 실제 본문 텍스트를 반환합니다."""
     # HTML 주석 프론트매터 제거
-    text = re.sub(r"^\s*<!--\s*\n=+\s*\n@file:[^\n]*\n@path:[^\n]*\n=+\s*\n-->\s*\n?", "", text, flags=re.MULTILINE)
+    text = re.sub(r"^\s*<!--\s*\n=+\s*\n@file:[^\n]*\n@path:[^\n]*\n=+\s*\n-->\s*\n?", "", text, flags=re.MULTILINE)  # ---- 1
     # C++ 주석 프론트매터 제거
     text = re.sub(r"^\s*// =+\s*\n\s*// @file:[^\n]*\n\s*// @path:[^\n]*\n\s*// =+\s*\n?", "", text, flags=re.MULTILINE)
     # Bash/Python 주석 프론트매터 제거
@@ -61,7 +70,7 @@ def parse_item_info(target_path: Path) -> Dict[str, Any]:
         active_file = abs_target
     else:
         item_dir = abs_target
-        active_file = item_dir / "main.cpp"
+        active_file = item_dir / "main.cpp"  # ---- 2
         if not active_file.exists():
             for cand in item_dir.glob("*.cpp"):
                 active_file = cand
@@ -74,7 +83,7 @@ def parse_item_info(target_path: Path) -> Dict[str, Any]:
     try:
         rel = item_dir.relative_to(abs_practice)
         parts = rel.parts
-    except ValueError:
+    except ValueError:  # ---- 3
         rel = item_dir
         parts = rel.parts
 
@@ -181,7 +190,7 @@ def parse_item_info(target_path: Path) -> Dict[str, Any]:
 
     if sample_text:
         # 페이지 번호 매칭: (p.49), (p. 49), p.38
-        p_match = re.search(r"\(p\.?\s*(\d+)\)|페이지\s*:\s*(\d+)|p\.(\d+)", sample_text)
+        p_match = re.search(r"\(p\.?\s*(\d+)\)|페이지\s*:\s*(\d+)|p\.(\d+)", sample_text)  # ---- 4
         if p_match:
             pg = p_match.group(1) or p_match.group(2) or p_match.group(3)
             page_str = f"p.{pg}"
@@ -209,7 +218,7 @@ def parse_item_info(target_path: Path) -> Dict[str, Any]:
         # 첫 번째 설명 라인
         for line in sample_text.splitlines():
             sline = line.strip()
-            if sline.startswith(("#", "-", ">", "//", "/*", "*", "<!--")) or not sline:
+            if sline.startswith(("#", "-", ">", "//", "/*", "*", "<!--")) or not sline:  # ---- 5
                 continue
             summary_str = sline[:80] + ("..." if len(sline) > 80 else "")
             break
@@ -331,7 +340,7 @@ def main():
 
     target_path = Path(args.target)
     # 직접 파일/디렉터리 경로로 존재하는 경우
-    if target_path.exists() or (REPO_ROOT / target_path).exists():
+    if target_path.exists() or (REPO_ROOT / target_path).exists():  # ---- 6
         real_path = target_path if target_path.exists() else (REPO_ROOT / target_path)
         info = parse_item_info(real_path)
         if args.json:
@@ -345,7 +354,7 @@ def main():
     results = search_items(args.target)
     if not results:
         print(f"일치하는 실습 항목을 찾을 수 없습니다: {args.target}")
-        sys.exit(1)
+        sys.exit(1)  # ---- 7
 
     if args.json:
         print(json.dumps(results, ensure_ascii=False, indent=2))
@@ -358,3 +367,24 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ======== 노트 ========
+# 1 옛 @file/@path 배너를 본문 분석 전에 제거
+#   설명: 페이지·절·요약을 README나 main.cpp 본문에서 정규식으로 뽑으므로, 맨 위 배너를 먼저 지워 배너 줄이 분석에 섞이지 않게 한다.
+#         이 정규식은 옛 @file/@path 배너 모양만 안다. 생성기가 source-header 헤더를 쓰도록 바뀌었으니
+#         헤더 모양도 지우도록 이 함수를 따로 고쳐야 한다(이 카드의 범위 밖).
+#   관련: scripts/apply_file_frontmatter.py
+# 2 디렉터리를 받으면 main.cpp부터 찾음
+#   설명: 대상이 폴더면 main.cpp, 없으면 첫 번째 *.cpp, 그것도 없으면 README.md 순으로 정보를 읽을 파일을 정한다.
+# 3 practice/ 밖 경로의 처리
+#   설명: practice 기준 상대 경로를 만들 수 없으면(ValueError) 받은 경로 그대로 쪼개 쓴다. 에러로 끝내지 않고 카드는 보여 준다.
+# 4 페이지 번호 표기 세 가지
+#   설명: 교안마다 "(p.49)", "페이지: 49", "p.38"처럼 표기가 달라 세 패턴을 한 정규식에 묶어 그중 먼저 맞는 그룹을 쓴다.
+# 5 요약 줄 고르기
+#   설명: 제목(#), 목록(-), 인용(>), 주석(//, /*, *, <!--) 줄과 빈 줄은 건너뛰고 처음 만나는 일반 문장 줄을 요약으로 쓴다.
+# 6 경로인지 키워드인지 판별
+#   설명: 인자가 실제 경로(현재 폴더 기준 또는 저장소 루트 기준)로 존재하면 카드를 출력하고,
+#         아니면 키워드로 보고 항목을 검색한다.
+# 7 검색 결과 없음은 종료 코드 1
+#   설명: 스크립트에서 쓸 때 일치 항목이 없다는 사실을 종료 코드로 구분할 수 있게 한다.

@@ -1,3 +1,12 @@
+---
+title: PRACTICE_GUIDE
+description: 탐색·타이핑·실행·테스트·디버깅·스니펫 등록으로 이어지는 실습 루프와 쉘 도구 사용 안내
+authors: [coralstay]
+license: AGPL-3.0-only
+status: draft
+created_date: '2026-11-06'
+updated_date: '2026-11-06'
+---
 # 🚀 handcrafted-cpp 완벽 실습 가이드 (Operational Practice Guide)
 
 > "교안을 펴고 ➔ 직접 손으로 빚어 타이핑하고(Handcrafted) ➔ 쉘 스크립트로 0.1초 만에 검증하고 ➔ 버그 발생 시 CLion 디버거로 추적하며 ➔ 명품 코드는 사람이 검증하여 `tips/`에 영구 보관한다."

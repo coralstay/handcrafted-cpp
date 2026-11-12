@@ -1,4 +1,13 @@
 #!/usr/bin/env bash
+# ---
+# title: help
+# description: run·test·snippets 등 프로젝트 명령어 사용법 치트시트를 출력
+# authors: [coralstay]
+# license: AGPL-3.0-only
+# status: draft
+# created_date: '2026-11-06'
+# updated_date: '2026-11-06'
+# ---
 # 프로젝트 내 컴파일·실행·테스트·스니펫 도구 사용법을 한눈에 출력한다.
 set -euo pipefail
 
