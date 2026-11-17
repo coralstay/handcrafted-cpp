@@ -122,7 +122,7 @@ let group = DispatchGroup()
 let queue = DispatchQueue(label: "ocr.worker", attributes: .concurrent)
 
 for pageNum in pageIndices {
-    let outFile = String(format: "%@/page_%04d.txt", outDir, pageNum)
+    let outFile = String(format: "%@/page_%04d.ocr.txt", outDir, pageNum)
     if FileManager.default.fileExists(atPath: outFile) {  // ---- 4
         lock.lock()
         completed += 1
