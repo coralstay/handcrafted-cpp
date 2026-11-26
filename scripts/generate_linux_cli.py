@@ -27,14 +27,9 @@ import _init_paths
 
 
 def load_all_items():
-    from linux_data import (
-        cli_01_pipelines,
-        cli_02_scripting,
-        cli_03_processes,
-    )
     items = []
-    for mod in (cli_01_pipelines, cli_02_scripting, cli_03_processes):
-        items.extend(mod.ITEMS)
+    for sub in ("cli_01_pipelines", "cli_02_scripting", "cli_03_processes"):
+        items.extend(_init_paths.load_module_items(f"linux_data.{sub}"))
     return items
 
 

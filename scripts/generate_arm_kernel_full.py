@@ -26,18 +26,11 @@ TARGET_DIR = REPO_ROOT / "practice" / "linux" / "04_arm_kernel"
 
 import _init_paths
 
-from arm_kernel_data import (
-    ch01_02_arch_boot,
-    ch03_04_paging_memory,
-    ch05_06_tasks_sched,
-    ch07_09_smp_irq_timers,
-)
-
-MODULES = [
-    ch01_02_arch_boot,
-    ch03_04_paging_memory,
-    ch05_06_tasks_sched,
-    ch07_09_smp_irq_timers,
+MODULE_NAMES = [
+    "arm_kernel_data.ch01_02_arch_boot",
+    "arm_kernel_data.ch03_04_paging_memory",
+    "arm_kernel_data.ch05_06_tasks_sched",
+    "arm_kernel_data.ch07_09_smp_irq_timers",
 ]
 
 BOOK_TITLE = "《코드로 알아보는 ARM 리눅스 커널》(강진우 저, 제이펍)"
@@ -49,8 +42,8 @@ def generate_arm_kernel_scaffolding():
 
     chapter_summary = {}
 
-    for mod in MODULES:
-        for item in mod.ITEMS:
+    for mod_name in MODULE_NAMES:
+        for item in _init_paths.load_module_items(mod_name):
             sec_dir = item["section_dir"]
             sec_title = item["section_title"]
             num = item["num"]

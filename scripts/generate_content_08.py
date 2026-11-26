@@ -24,10 +24,9 @@ import _init_paths
 
 
 def load_all_items():
-    from content08_data import part1_2, part3_a, part3_b, part4_5
     items = []
-    for mod in (part1_2, part3_a, part3_b, part4_5):
-        items.extend(mod.ITEMS)
+    for sub in ("part1_2", "part3_a", "part3_b", "part4_5"):
+        items.extend(_init_paths.load_module_items(f"content08_data.{sub}"))
     return items
 
 

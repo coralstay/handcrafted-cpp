@@ -36,11 +36,8 @@ from typing import Any, Dict, List, Optional, Tuple
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DATA_DIR = REPO_ROOT / "content_data"
 
-# sys.path에 content_data 추가
-if str(CONTENT_DATA_DIR) not in sys.path:
-    sys.path.insert(0, str(CONTENT_DATA_DIR))
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import _init_paths  # noqa: E402
 
 
 @dataclass
@@ -156,7 +153,7 @@ def scan_and_validate(book_filter: Optional[str] = None, compile_check: bool = F
         and not d.is_symlink()
         and "-" not in d.name
         and not d.name.startswith((".", "__"))
-        and any(f for f in d.glob("*.py") if not f.name.startswith((".", "__")))
+        and _init_paths.discover_data_files(d)
     ])
     if book_filter:
         book_dirs = [d for d in book_dirs if book_filter.lower() in d.name.lower()]
@@ -177,30 +174,21 @@ def scan_and_validate(book_filter: Optional[str] = None, compile_check: bool = F
     total_modules_checked = 0
 
     for bdir in book_dirs:
-        py_files = sorted([f for f in bdir.glob("*.py") if not f.name.startswith((".", "__"))])
-        print(f"📁 [{bdir.name}] 검증 시작 ({len(py_files)}개 모듈)...")
+        data_files = _init_paths.discover_data_files(bdir)
+        print(f"📁 [{bdir.name}] 검증 시작 ({len(data_files)}개 모듈)...")
 
-        for py_file in py_files:
-            mod_import_name = f"{bdir.name}.{py_file.stem}"
+        for data_file in data_files:
             total_modules_checked += 1
             try:
-                mod = importlib.import_module(mod_import_name)
+                items = _init_paths.load_raw_items(data_file)
             except Exception as e:
                 all_errors.append(ValidationError(
-                    book=bdir.name, module=py_file.name, index=0, item_title="-",
-                    field="import", message=f"Python 모듈 임포트 실패: {e}"
+                    book=bdir.name, module=data_file.name, index=0, item_title="-",
+                    field="import", message=f"데이터 모듈 로드 실패: {e}"
                 ))
                 continue
 
-            items = getattr(mod, "ITEMS", None)
-            if items is None:
-                continue
-
-            if not isinstance(items, list):
-                all_errors.append(ValidationError(
-                    book=bdir.name, module=py_file.name, index=0, item_title="-",
-                    field="ITEMS", message=f"ITEMS는 list 타입이어야 합니다 (현재: {type(items).__name__})"
-                ))
+            if not items:
                 continue
 
             seen_section_nums = set()
@@ -208,13 +196,13 @@ def scan_and_validate(book_filter: Optional[str] = None, compile_check: bool = F
                 total_items_checked += 1
                 if not isinstance(item, dict):
                     all_errors.append(ValidationError(
-                        book=bdir.name, module=py_file.name, index=idx, item_title=f"Item #{idx}",
+                        book=bdir.name, module=data_file.name, index=idx, item_title=f"Item #{idx}",
                         field="type", message="항목은 dict 타입이어야 합니다."
                     ))
                     continue
 
                 # 스키마 검증
-                item_errs = validate_item(bdir.name, py_file.name, idx, item)
+                item_errs = validate_item(bdir.name, data_file.name, idx, item)
                 all_errors.extend(item_errs)
 
                 # 한 절/챕터(section_dir) 내에서 번호 중복 검사
@@ -224,7 +212,7 @@ def scan_and_validate(book_filter: Optional[str] = None, compile_check: bool = F
                     sec_key = (sec_dir, num)
                     if sec_key in seen_section_nums:  # ---- 4
                         all_errors.append(ValidationError(
-                            book=bdir.name, module=py_file.name, index=idx, item_title=item.get("title", ""),
+                            book=bdir.name, module=data_file.name, index=idx, item_title=item.get("title", ""),
                             field="num", message=f"동일 섹션('{sec_dir}') 내에서 num 중복 발견: '{num}'"
                         ))
                     seen_section_nums.add(sec_key)
@@ -234,7 +222,7 @@ def scan_and_validate(book_filter: Optional[str] = None, compile_check: bool = F
                     syntax_err = check_code_syntax(item["target_code"])
                     if syntax_err:
                         all_errors.append(ValidationError(
-                            book=bdir.name, module=py_file.name, index=idx, item_title=item.get("title", ""),
+                            book=bdir.name, module=data_file.name, index=idx, item_title=item.get("title", ""),
                             field="target_code", message=f"컴파일 구문 에러: {syntax_err}"
                         ))
 

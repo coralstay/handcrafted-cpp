@@ -48,12 +48,7 @@ def load_all_items():
 
     all_items = []
     for mod_name in PART_MODULES:
-        try:
-            mod = importlib.import_module(mod_name)
-            items = getattr(mod, "ITEMS", [])
-            all_items.extend(items)
-        except ModuleNotFoundError:
-            pass
+        all_items.extend(_init_paths.load_module_items(mod_name))
     return all_items
 
 

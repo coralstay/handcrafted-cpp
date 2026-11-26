@@ -1,0 +1,22 @@
+schema_version: 1
+track: handcrafted-cpp
+target_lang: cpp
+content_langs:
+  - cpp
+  - c
+  - bash
+cli_entrypoint: scripts/validate_content_data.py
+docs_in_readme: false
+gitignore_entries:
+  - /contents/
+  - /content_data/
+  - /practice/
+  - /scripts/generate_practice-01.py
+  - /scripts/generate_practice-02.py
+  - /scripts/generate_practice-03.py
+runner:
+  compile_check:
+    - clang++
+    - -std=c++20
+    - -fsyntax-only
+    - '{file}'

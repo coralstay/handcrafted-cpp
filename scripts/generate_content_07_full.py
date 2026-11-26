@@ -214,12 +214,12 @@ def generate_content_07_full():
     os.makedirs(TARGET_BOOK_DIR, exist_ok=True)
 
     # Also load content07_data items if available for rich concepts
-    sys.path.insert(0, os.path.join(REPO_ROOT, "content_data"))
     sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
+    import _init_paths
     data_items_by_ch = {}
     try:
-        from content07_data.part1_3 import ITEMS as P1_ITEMS
-        from content07_data.part4_7 import ITEMS as P2_ITEMS
+        P1_ITEMS = _init_paths.load_module_items("content07_data.part1_3")
+        P2_ITEMS = _init_paths.load_module_items("content07_data.part4_7")
         for it in (P1_ITEMS + P2_ITEMS):
             sec_num = int(it["section_dir"].split("_")[0])
             data_items_by_ch.setdefault(sec_num, []).append(it)

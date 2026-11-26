@@ -26,26 +26,17 @@ import _init_paths
 
 
 def load_all_items():
-    from linux_data import (
-        tlpi_01_file_io,
-        tlpi_02_proc_threads,
-        tlpi_03_memory,
-        tlpi_04_signals,
-        tlpi_05_ipc,
-        tlpi_06_sockets,
-        tlpi_07_events,
-    )
     items = []
-    for mod in (
-        tlpi_01_file_io,
-        tlpi_02_proc_threads,
-        tlpi_03_memory,
-        tlpi_04_signals,
-        tlpi_05_ipc,
-        tlpi_06_sockets,
-        tlpi_07_events,
+    for sub in (
+        "tlpi_01_file_io",
+        "tlpi_02_proc_threads",
+        "tlpi_03_memory",
+        "tlpi_04_signals",
+        "tlpi_05_ipc",
+        "tlpi_06_sockets",
+        "tlpi_07_events",
     ):
-        items.extend(mod.ITEMS)
+        items.extend(_init_paths.load_module_items(f"linux_data.{sub}"))
     return items
 
 

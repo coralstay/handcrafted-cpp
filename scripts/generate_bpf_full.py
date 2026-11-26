@@ -26,24 +26,14 @@ TARGET_DIR = REPO_ROOT / "practice" / "linux" / "03_bpf_performance_tools"
 
 import _init_paths
 
-from bpf_data import (
-    ch01_03_intro_perf,
-    ch04_05_bcc_bpftrace,
-    ch06_07_cpu_memory,
-    ch08_09_fs_disk,
-    ch10_11_net_security,
-    ch12_14_lang_apps_kernel,
-    ch15_18_containers_tips,
-)
-
-MODULES = [
-    ch01_03_intro_perf,
-    ch04_05_bcc_bpftrace,
-    ch06_07_cpu_memory,
-    ch08_09_fs_disk,
-    ch10_11_net_security,
-    ch12_14_lang_apps_kernel,
-    ch15_18_containers_tips,
+MODULE_NAMES = [
+    "bpf_data.ch01_03_intro_perf",
+    "bpf_data.ch04_05_bcc_bpftrace",
+    "bpf_data.ch06_07_cpu_memory",
+    "bpf_data.ch08_09_fs_disk",
+    "bpf_data.ch10_11_net_security",
+    "bpf_data.ch12_14_lang_apps_kernel",
+    "bpf_data.ch15_18_containers_tips",
 ]
 
 BOOK_TITLE = "《BPF 성능 분석 도구 (BPF Performance Tools)》(Brendan Gregg 저, 에이콘출판사)"
@@ -55,8 +45,8 @@ def generate_bpf_scaffolding():
 
     chapter_summary = {}
 
-    for mod in MODULES:
-        for item in mod.ITEMS:
+    for mod_name in MODULE_NAMES:
+        for item in _init_paths.load_module_items(mod_name):
             sec_dir = item["section_dir"]
             sec_title = item["section_title"]
             num = item["num"]
