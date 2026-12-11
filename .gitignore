@@ -76,3 +76,4 @@ practice/**/.skeleton/
 /scripts/generate_practice-01.py
 /scripts/generate_practice-02.py
 /scripts/generate_practice-03.py
+/.book-sources/
